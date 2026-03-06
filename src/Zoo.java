@@ -1,23 +1,56 @@
-import animals.Animal;
-import animals.Cat;
-import animals.Dog;
+import animals.*;
 
 import java.util.ArrayList;
 
 //동물 관리 클래스
 public class Zoo {
+
     // 동물 목록
-    public ArrayList <Animal> animalList = new ArrayList<>();
+    public ArrayList<Animal> animalList = new ArrayList<>();
+
     // 타입에 따른 동물 목록에 등록 메서드 (1. 강아지 2. 고양이)
-    public void registration(String name, int age, int type) {
-        if (type == 1) {
-            Dog dog = new Dog(name, age);
-            System.out.printf("%s(강아지, %d살)가 등록되었습니다.%n", name, age);
-            animalList.add(dog);
-        } else {
-            Cat cat = new Cat(name, age);
-            System.out.printf("%s(고양이, %d살)가 등록되었습니다.%n", name, age);
-            animalList.add(cat);
+    public void registration(String name, int age, int typeNum) {
+        switch (typeNum) {
+            case 1:
+                Dog dog = new Dog(name, age);
+                System.out.printf("%s(강아지, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(dog);
+                break;
+            case 2:
+                Cat cat = new Cat(name, age);
+                System.out.printf("%s(고양이, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(cat);
+                break;
+            case 3:
+                Eagle eagle = new Eagle(name, age);
+                System.out.printf("%s(독수리, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(eagle);
+                break;
+            case 4:
+                Penguin penguin = new Penguin(name, age);
+                System.out.printf("%s(펭귄, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(penguin);
+                break;
+            case 5:
+                Lion lion = new Lion(name, age);
+                System.out.printf("%s(사자, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(lion);
+                break;
+            case 6:
+                Elephant elephant = new Elephant(name, age);
+                System.out.printf("%s(코끼리, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(elephant);
+                break;
+            case 7:
+                Snake snake = new Snake(name, age);
+                System.out.printf("%s(뱀, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(snake);
+                break;
+            case 8:
+                Turtle turtle = new Turtle(name, age);
+                System.out.printf("%s(거북이, %d살)가 등록되었습니다.%n", name, age);
+                animalList.add(turtle);
+                break;
         }
     }
 
@@ -25,7 +58,7 @@ public class Zoo {
     public void animalListCheck() {
         int i = 1;
         for (Animal animal : animalList) {
-            System.out.println(i++ + ". " + animal.getName());
+            System.out.println(i++ + ". " + animal.getName() + "(" + animal.getType() +")");
         }
         if (animalList.isEmpty()) {
             System.out.println("없음");
@@ -49,17 +82,24 @@ public class Zoo {
     }
 
     // 동물 먹이주기 메서드
-    public void feed(int animalNum) {
+    public void feed(int animalNum, String foodName) {
         if (animalNum > animalList.size() || animalNum < animalList.size()) {
             System.out.println("잘못된 번호입니다!");
             return;
         }
         Animal animal = animalList.get(animalNum - 1);
         String name = animal.getName();
-        // 먹이 주면 배고픔 10 감소
-        animal.setHunger(10);
-        int hunger = animal.getHunger();
-        System.out.println(name+"가 만족해 합니다. (배고픔 - 10) 현재 배고픔: "+ hunger);
+        Food[] food = Food.values();
+        // 동물이 원하는 먹이 체크 기능, 적절하면 배고픔 수치 10 감소
+        if (animal.getWantFood().equals(Food.valueOf(foodName).getCategory())) {
+            animal.setHunger(10);
+            int hunger = animal.getHunger();
+            System.out.println(name+"가 만족해 합니다. (배고픔 - 10) 현재 배고픔: "+ hunger);
+        } else {
+            // 부적절한 먹이 제공시 경고 메시지
+            System.out.println("먹이를 거부합니다.");
+        }
+
     }
 
     // 동물 상태 확인, 게터로 가져와서 출력
@@ -82,13 +122,24 @@ public class Zoo {
             return;
         }
         Animal animal = animalList.get(animalNum - 1);
-        // 동물 클래스의 인스턴스 확인 후 고유 메서드 사용 (Dog, Cat)
-        if (animal instanceof Dog) {
-            Dog dog = (Dog) animal;
-            dog.makeSound();
+        animal.makeSound();
+    }
+
+    // 동물 특수 능력
+    public void animalAction (int animalNum) {
+        if (animalNum > animalList.size() || animalNum < animalList.size()) {
+            System.out.println("잘못된 번호입니다!");
+            return;
+        }
+        Animal animal = animalList.get(animalNum - 1);
+
+        if (animal instanceof Flyable) {
+            ((Flyable) animal).fly();
+        } else if (animal instanceof Swimmable) {
+            ((Swimmable) animal).swim();
         } else {
-            Cat cat = (Cat) animal;
-            cat.makeSound();
+            ((RunAway) animal).runAway();
+            animalList.remove(animal);
         }
     }
 }
